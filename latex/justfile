@@ -3,11 +3,12 @@ main := "main"
 default: build
 
 build:
-    latexmk -pdf -interaction=nonstopmode -halt-on-error {{ main }}.tex
+    latexmk -interaction=nonstopmode -halt-on-error {{ main }}.tex
 
 watch:
-    latexmk -pdf -pvc {{ main }}.tex
+    latexmk -pvc -interaction=nonstopmode {{ main }}.tex
 
+# keeps main.pdf, which is tracked
 clean:
-    latexmk -C
-    rm -rf build
+    latexmk -c {{ main }}.tex
+    rm -rf .latex-aux

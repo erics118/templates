@@ -9,12 +9,11 @@
   };
 
   outputs =
-    inputs@{ flake-parts, self, ... }:
+    inputs@{ flake-parts, ... }:
     flake-parts.lib.mkFlake { inherit inputs; } {
       systems = [
         "x86_64-linux"
         "aarch64-linux"
-        "x86_64-darwin"
         "aarch64-darwin"
       ];
 
@@ -65,8 +64,6 @@
         };
 
         formatter = config.treefmt.build.wrapper;
-
-        checks.formatting = config.treefmt.build.check self;
       };
     };
 }

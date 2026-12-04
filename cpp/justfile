@@ -1,9 +1,7 @@
-default: (build "Debug")
+default: build
 
 configure build_type="Debug":
-    cmake -S . -B build -G Ninja \
-        -DCMAKE_BUILD_TYPE={{ build_type }} \
-        -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+    cmake -S . -B build -DCMAKE_BUILD_TYPE={{ build_type }}
 
 build build_type="Debug": (configure build_type)
     cmake --build build
@@ -13,6 +11,16 @@ clean:
 
 test build_type="Debug": (build build_type)
     ctest --test-dir build --output-on-failure
+
+# the project path with regex metacharacters escaped, for the clang-tidy filters
+root := replace_regex(justfile_directory(), '[\\.^$*+?()\[\]{}|]', '\$0')
+
+# clang-tidy on every file the build compiles from src and tests, and the headers they include
+# any warning fails it
+lint: build
+    run-clang-tidy -p build -quiet -warnings-as-errors '*' \
+        -header-filter '{{ root }}/(include|src|tests)/.*' \
+        '^{{ root }}/(src|tests)/'
 
 fmt:
     treefmt

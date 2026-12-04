@@ -6,6 +6,7 @@
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    crane.url = "github:ipetkov/crane";
   };
 
   outputs =
@@ -14,37 +15,69 @@
       systems = [
         "x86_64-linux"
         "aarch64-linux"
-        "x86_64-darwin"
         "aarch64-darwin"
       ];
 
       imports = [ inputs.treefmt-nix.flakeModule ];
 
-      perSystem = { pkgs, config, ... }: {
-        devShells.default = pkgs.mkShell {
-          packages = with pkgs; [
-            config.treefmt.build.wrapper
-            rustc
-            cargo
-            rustfmt
-            clippy
-            rust-analyzer
-          ];
-        };
+      perSystem =
+        {
+          pkgs,
+          lib,
+          config,
+          ...
+        }:
+        {
+          devShells.default = pkgs.mkShell {
+            packages = with pkgs; [
+              config.treefmt.build.wrapper
+              rustc
+              cargo
+              rustfmt
+              clippy
+              rust-analyzer
+            ];
 
-        treefmt = {
-          projectRootFile = "flake.nix";
-          settings = {
-            excludes = [ "target/**" ];
+            RUST_BACKTRACE = "1";
           };
-          programs = {
-            nixfmt.enable = true;
-            rustfmt.enable = true;
-            taplo.enable = true;
-          };
-        };
 
-        formatter = config.treefmt.build.wrapper;
-      };
+          # build, test, and clippy the crate once cargo init has made one
+          checks = lib.optionalAttrs (builtins.pathExists ./Cargo.toml) (
+            let
+              craneLib = inputs.crane.mkLib pkgs;
+              commonArgs = {
+                src = craneLib.cleanCargoSource ./.;
+                strictDeps = true;
+              };
+              # the third-party crates, built once for every check below
+              cargoArtifacts = craneLib.buildDepsOnly commonArgs;
+            in
+            {
+              crate = craneLib.buildPackage (commonArgs // { inherit cargoArtifacts; });
+              clippy = craneLib.cargoClippy (
+                commonArgs
+                // {
+                  inherit cargoArtifacts;
+                  cargoClippyExtraArgs = "--all-targets -- --deny warnings";
+                }
+              );
+            }
+          );
+
+          treefmt = {
+            projectRootFile = "flake.nix";
+            settings = {
+              excludes = [ "target/**" ];
+            };
+            programs = {
+              nixfmt.enable = true;
+              nixfmt.strict = true;
+              rustfmt.enable = true;
+              taplo.enable = true;
+            };
+          };
+
+          formatter = config.treefmt.build.wrapper;
+        };
     };
 }

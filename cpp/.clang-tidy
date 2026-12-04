@@ -1,4 +1,5 @@
 ---
+# every target compiler supports #pragma once
 Checks: >
   readability-*,
   cppcoreguidelines-*,
@@ -13,5 +14,7 @@ Checks: >
   -readability-uppercase-literal-suffix,
   -readability-identifier-length,
   -modernize-use-trailing-return-type,
-  -cppcoreguidelines-avoid-c-arrays,
-  -*-magic-numbers
+  -*-avoid-c-arrays,
+  -*-magic-numbers,
+  -modernize-use-designated-initializers,
+  -portability-avoid-pragma-once

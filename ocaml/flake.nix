@@ -14,7 +14,6 @@
       systems = [
         "x86_64-linux"
         "aarch64-linux"
-        "x86_64-darwin"
         "aarch64-darwin"
       ];
 
@@ -22,15 +21,18 @@
 
       perSystem = { pkgs, config, ... }: {
         devShells.default = pkgs.mkShell {
+          OCAMLRUNPARAM = "b";
           packages = with pkgs; [
             config.treefmt.build.wrapper
             ocaml
-            opam
             dune_3
+            ocamlPackages.odoc
             ocamlPackages.ocaml-lsp
             ocamlPackages.ocamlformat
+            ocamlPackages.merlin
             ocamlPackages.utop
             ocamlPackages.ounit2
+            # bisect_ppx needs ppxlib to instrument, and nixpkgs does not propagate it
             ocamlPackages.ppxlib
             ocamlPackages.bisect_ppx
           ];
@@ -43,6 +45,7 @@
           };
           programs = {
             nixfmt.enable = true;
+            nixfmt.strict = true;
             ocamlformat.enable = true;
           };
         };

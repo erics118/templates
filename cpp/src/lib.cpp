@@ -1,3 +1,3 @@
-#include "lib.hpp"
+#include <cpp-template/lib.hpp>
 
 int add(int a, int b) { return a + b; }

@@ -1,5 +1,5 @@
 #include <doctest/doctest.h>
 
-#include "lib.hpp"
+#include <cpp-template/lib.hpp>
 
 TEST_CASE("add") { CHECK(add(2, 3) == 5); }

@@ -14,7 +14,6 @@
       systems = [
         "x86_64-linux"
         "aarch64-linux"
-        "x86_64-darwin"
         "aarch64-darwin"
       ];
 
@@ -27,12 +26,17 @@
             go
             gopls
           ];
+
+          # on a go.mod that needs a newer go, go stops with an error
+          # instead of downloading that toolchain
+          GOTOOLCHAIN = "local";
         };
 
         treefmt = {
           projectRootFile = "flake.nix";
           programs = {
             nixfmt.enable = true;
+            nixfmt.strict = true;
             gofmt.enable = true;
           };
         };

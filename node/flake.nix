@@ -14,7 +14,6 @@
       systems = [
         "x86_64-linux"
         "aarch64-linux"
-        "x86_64-darwin"
         "aarch64-darwin"
       ];
 
@@ -24,6 +23,8 @@
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
             config.treefmt.build.wrapper
+            # the prettier treefmt runs, ahead of an editor's own on PATH
+            config.treefmt.programs.prettier.package
             nodejs_26
             typescript-language-server
             tailwindcss-language-server
@@ -40,6 +41,7 @@
           };
           programs = {
             nixfmt.enable = true;
+            nixfmt.strict = true;
             prettier.enable = true;
           };
         };

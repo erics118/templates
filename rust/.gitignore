@@ -15,6 +15,11 @@ target
 # rustc will dump stack traces when hitting an internal compiler error to PWD
 rustc-ice-*.txt
 
+# env files
+.env
+.env.*
+!.env.example
+
 # nix
 result
 result-*

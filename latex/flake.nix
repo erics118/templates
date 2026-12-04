@@ -14,7 +14,6 @@
       systems = [
         "x86_64-linux"
         "aarch64-linux"
-        "x86_64-darwin"
         "aarch64-darwin"
       ];
 
@@ -24,32 +23,26 @@
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
             config.treefmt.build.wrapper
-            (texlive.combine { inherit (texlive) scheme-full; })
+            (texlive.withPackages (ps: [ ps.scheme-full ]))
             texlab
             just
-            perl
-            perlPackages.FileHomeDir
-            perlPackages.UnicodeLineBreak
-            perlPackages.YAMLTiny
-            perlPackages.LogLog4perl
-            perlPackages.LogDispatch
           ];
-
-          # fixes the pdf's embedded dates so rebuilds are byte-identical
-          shellHook = ''
-            export SOURCE_DATE_EPOCH=0
-          '';
         };
 
         treefmt = {
           projectRootFile = "flake.nix";
           programs = {
             nixfmt.enable = true;
+            nixfmt.strict = true;
             just.enable = true;
             latexindent.enable = true;
             yamlfmt.enable = true;
           };
-          settings.formatter.latexindent.options = [ "-l=localSettings.yaml" ];
+          settings.formatter.latexindent.options = [
+            "-l=localSettings.yaml"
+            # backups and indent.log go in a hidden folder at the repo root
+            "-c=.latex-aux/"
+          ];
           settings.formatter.yamlfmt.options = [
             "-formatter"
             "retain_line_breaks_single=true"

@@ -1,3 +1,6 @@
+## latexmk aux_dir and latexindent cruft dir
+.latex-aux/
+
 ## Core latex/pdflatex auxiliary files:
 *.aux
 *.lof
